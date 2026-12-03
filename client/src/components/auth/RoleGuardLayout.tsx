@@ -1,0 +1,26 @@
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuthStore } from "../../features/auth/store";
+import type { UserRole } from "../../lib/types";
+import { Commonloader } from "../common/Loader";
+
+type RoleGuardLayoutProps = {
+    allow: UserRole[];
+};
+
+export function RoleGuardLayout({ allow }: RoleGuardLayoutProps) {
+    const { isBootStrapped, status, user } = useAuthStore();
+
+    if (!isBootStrapped || status === "loading") {
+        return <Commonloader />;
+    }
+
+    if (!user) {
+        return <Navigate to={"/sign-in"} replace />;
+    }
+
+    if (!allow.includes(user.role)) {
+        return <Navigate to={"/"} replace />;
+    }
+
+    return <Outlet />;
+}
